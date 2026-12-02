@@ -26,4 +26,4 @@ python -I -m unittest discover -s tests
 - YAML은 매핑과 `- 값` 리스트만 지원
 - 파일명에 `prod`가 있어야 운영 환경으로 인식
 
-문서는 [docs/](docs/) 참고. 샘플의 모든 값은 가짜입니다.
+문서는 [docs/](docs/) 참고. 데이터 정의서: [docs/06_데이터정의서.md](docs/06_데이터정의서.md). 샘플의 모든 값은 가짜입니다.
