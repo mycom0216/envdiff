@@ -1,0 +1,8 @@
+server:
+  port: 3000
+db:
+  host: stg-db.internal
+  password: FAKE_yaml_stg_pw_8
+features:
+  - beta
+  - search

@@ -1,0 +1,7 @@
+server:
+  port: 8443
+db:
+  host: db.prod.internal
+  password: FAKE_yaml_stg_pw_8
+features:
+  - search

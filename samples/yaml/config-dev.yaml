@@ -1,0 +1,9 @@
+# 샘플: 모든 값은 가짜입니다.
+server:
+  port: 3000
+db:
+  host: localhost
+  password: FAKE_yaml_dev_pw_9
+features:
+  - beta
+  - search

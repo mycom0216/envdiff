@@ -1,0 +1,12 @@
+[project]
+name = "envdiff"
+version = "0.1.0"
+description = "EnvDiff - 환경별 설정 드리프트 검사기 (민감값 마스킹)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+envdiff = "envdiff.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
