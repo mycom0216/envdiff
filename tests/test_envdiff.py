@@ -138,6 +138,16 @@ class TestNeverLeaksSecrets(unittest.TestCase):
         self.assertNotIn("app:FAKE", out)
         self.assertIn("***@", out)
 
+    def test_url_query_credentials_never_appear_in_report(self):
+        envs = {"dev": {"DB_URL": "postgres://host/db?password=dev-placeholder&sslmode=verify-full"},
+                "prod": {"DB_URL": "postgres://host/db?%70assword=prod-placeholder&sig=example-sig"}}
+        report = build_report(list(envs), compare(envs))
+        for text in (to_json(report), to_markdown(report)):
+            for secret in ("dev-placeholder", "prod-placeholder", "example-sig"):
+                self.assertNotIn(secret, text)
+            self.assertIn("sslmode=verify-full", text)
+            self.assertIn("password=***", text)
+
     def test_report_via_api(self):
         report = build_report(["dev", "prod"], compare({"dev": {"X_TOKEN": "tok-secret-9"},
                                                          "prod": {"X_TOKEN": "tok-secret-9"}}))

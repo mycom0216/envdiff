@@ -1,6 +1,7 @@
 """드리프트 판정 규칙. 민감값은 어떤 Finding에도 평문으로 담지 않는다."""
 from __future__ import annotations
 import re
+from urllib.parse import unquote_plus
 from dataclasses import dataclass, field
 
 SEVERITIES = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -15,6 +16,15 @@ _FALSE = {"false", "0", "no", "off"}
 _WEAK = {"changeme", "password", "secret", "admin", "1234", "12345678", "test",
          "default", "root", "qwerty", "letmein"}
 _URL_CRED = re.compile(r"(://)[^/@\s]+@")
+_URL_QUERY_CRED = re.compile(r"([?&;])([^?&;#=\s]+)=([^&#;\s]*)")
+
+
+def _mask_query_credential(match: re.Match) -> str:
+    delimiter, name, value = match.groups()
+    decoded = unquote_plus(name)
+    if is_sensitive(decoded) or decoded.casefold() in {"sig", "signature", "x-amz-signature", "auth"}:
+        return f"{delimiter}{name}=***"
+    return match.group()
 
 
 def rank(sev: str) -> int:
@@ -34,7 +44,10 @@ def display(key: str, value: str) -> str:
     """리포트에 출력해도 안전한 값. 민감 키는 마스킹, URL 자격증명은 제거."""
     if is_sensitive(key):
         return mask(value)
-    return _URL_CRED.sub(r"\1***@", value)
+    value = _URL_CRED.sub(r"\1***@", value)
+    if "://" in value:
+        value = _URL_QUERY_CRED.sub(_mask_query_credential, value)
+    return value
 
 
 def is_prod(label: str) -> bool:
