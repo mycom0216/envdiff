@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(args.files) < 2:
         print("오류: 파일을 2개 이상 지정하세요.", file=sys.stderr)
         return 2
+    # 파일명을 환경 식별자로 쓰므로 중복 라벨을 허용하면 앞 파일의 데이터가 덮인다.
     envs: dict[str, dict[str, str]] = {}
     try:
         for f in args.files:
@@ -36,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     findings = compare(envs)
     report = build_report(list(envs), findings)
     print(to_json(report) if args.format == "json" else to_markdown(report))
+    # 출력과 CI 실패 판정은 독립적이다. 지정한 심각도 이상 결과가 있으면 종료 코드 1을 반환한다.
     if args.fail_on != "none":
         limit = rank(args.fail_on.upper())
         if any(rank(f.severity) >= limit for f in findings):

@@ -33,6 +33,7 @@ def run_cli(*args):
     return code, buf.getvalue()
 
 
+# 다른 확장자라도 비교 계층에서는 동일한 키→값 모델을 받는지 확인한다.
 class TestParsers(unittest.TestCase):
     def test_env(self):
         d = parse_env("# c\nexport A=1\nB='x y' # note\nC=\"q\"\nD=a#b\nbad line")
@@ -119,6 +120,7 @@ class TestRules(unittest.TestCase):
         self.assertEqual(ranks[0], "CRITICAL")
 
 
+# 탐지 결과만 맞으면 충분하지 않다. 출력 경계에서 가짜 비밀값이 드러나지 않는지도 검사한다.
 class TestNeverLeaksSecrets(unittest.TestCase):
     def _all_outputs(self):
         outs = []
@@ -155,6 +157,7 @@ class TestNeverLeaksSecrets(unittest.TestCase):
             self.assertNotIn("tok-secret-9", text)
 
 
+# 실제 엔트리포인트를 통해 종료 코드, 환경 라벨 오류 및 표기 방식을 함께 확인한다.
 class TestSamplesAndCli(unittest.TestCase):
     def test_dotenv_expected_findings(self):
         _, out = run_cli("compare", *DOTENV, "--format", "json")

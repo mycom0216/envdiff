@@ -4,6 +4,7 @@ import json
 from .rules import SEVERITIES, Finding
 
 
+# 규칙이 만든 출력 안전 데이터만 집계한다. Markdown과 JSON이 독립적으로 규칙을 다시 실행하지 않는다.
 def build_report(labels: list[str], findings: list[Finding]) -> dict:
     by = {s: 0 for s in SEVERITIES}
     for f in findings:
@@ -25,6 +26,7 @@ def to_markdown(report: dict) -> str:
     lines += ["", f"총 {s['total']}건", ""]
     if report["findings"]:
         lines += ["| 심각도 | 규칙 | 키 | 내용 |", "|---|---|---|---|"]
+        # values가 비어 있는 경우에는 규칙 메시지만 표시한다. 사용자가 비밀번호 원문을 리포트에서 되찾는 용도가 아니다.
         for f in report["findings"]:
             extra = ""
             if f["values"]:

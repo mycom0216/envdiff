@@ -40,6 +40,7 @@ def mask(value: str) -> str:
     return "(empty)" if value == "" else f"****(len={len(value)})"
 
 
+# 리포트 경계의 단일 진입점. 평문 설정 비교와 출력용 마스킹 결과를 섞지 않는다.
 def display(key: str, value: str) -> str:
     """리포트에 출력해도 안전한 값. 민감 키는 마스킹, URL 자격증명은 제거."""
     if is_sensitive(key):
@@ -79,6 +80,7 @@ def _risky_reason(key: str, value: str) -> str | None:
     return None
 
 
+# 키의 합집합을 검사해야 특정 환경에만 없는 항목도 찾을 수 있다.
 def compare(envs: dict[str, dict[str, str]]) -> list[Finding]:
     labels = list(envs)
     keys = sorted({k for d in envs.values() for k in d})
@@ -87,6 +89,7 @@ def compare(envs: dict[str, dict[str, str]]) -> list[Finding]:
         present = [l for l in labels if key in envs[l]]
         missing = [l for l in labels if key not in envs[l]]
         sens = is_sensitive(key)
+        # 키가 없어서 값을 읽을 수 없는 상황과, 키는 있으나 값이 비어 있는 상황을 구분한다.
         if missing:
             sev = "HIGH" if any(is_prod(m) for m in missing) else "MEDIUM"
             out.append(Finding("ED001", sev, key, "일부 환경에 키가 없음: " + ", ".join(missing), missing))
@@ -108,6 +111,7 @@ def compare(envs: dict[str, dict[str, str]]) -> list[Finding]:
                 elif is_prod(l) and (v.lower() in _WEAK or len(v) < 8):
                     out.append(Finding("ED007", "CRITICAL", key,
                                        f"{l}: 취약한 기본값 또는 너무 짧은 비밀값 의심", [l]))
+        # 보통 값의 차이는 표시하되 연결 URL 등의 자격증명은 출력 직전 가린다.
         elif len(set(vals.values())) > 1:
             out.append(Finding("ED002", "LOW", key, "환경별 값이 다름", present,
                                {l: display(key, v) for l, v in vals.items()}))
@@ -116,5 +120,6 @@ def compare(envs: dict[str, dict[str, str]]) -> list[Finding]:
                 reason = _risky_reason(key, v)
                 if reason:
                     out.append(Finding("ED006", "HIGH", key, f"{l}: {reason}", [l], {l: display(key, v)}))
+    # 심각도 우선 정렬 후 키와 규칙을 기준으로 순서를 고정한다. CI 리포트 비교 시 불필요한 차이를 줄인다.
     out.sort(key=lambda f: (-rank(f.severity), f.key, f.rule))
     return out
